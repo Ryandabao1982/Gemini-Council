@@ -49,6 +49,15 @@ export const CouncilView: React.FC<CouncilViewProps> = ({ council, onNavigateToL
                 {council.currentNode === member.role && <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>}
               </div>
               <p className="text-[9px] text-slate-600 font-mono italic truncate mt-1 opacity-60 uppercase tracking-tighter">{member.modelId}</p>
+              {member.skills.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {member.skills.map(skill => (
+                    <span key={skill} className="text-[8px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full font-mono uppercase">
+                      {skill.replace(/_/g, ' ')}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
         </div>

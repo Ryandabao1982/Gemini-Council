@@ -13,14 +13,14 @@ const STORAGE_KEYS = {
 };
 
 const INITIAL_MEMBERS: CouncilMember[] = [
-  { role: 'Scout', modelId: 'gemini-2.5-flash', name: 'The Scout', color: 'green', description: 'Empirical data extraction & search grounding.', isThinking: false, statusMessage: 'Idle', persona: `PERSONA: THE SCOUT. Vanguard of the Council. Primary duty: gather empirical intel and ORCHESTRATE peer activation via structured JSON handoff.` },
-  { role: 'Architect', modelId: 'gemini-3-pro-preview', name: 'The Architect', color: 'blue', description: 'Strategic synthesis & strategic reasoning.', isThinking: false, statusMessage: 'Idle', persona: `PERSONA: THE ARCHITECT. Strategic core. Synthesize SCOUT intel into a master framework for the PM and SPECIALIST. Speak with visionary authority.` },
-  { role: 'Specialist', modelId: 'gemini-3-pro-preview', name: 'The Specialist', color: 'slate', description: 'Full-spectrum technical auditing & cognitive bias detection.', isThinking: false, statusMessage: 'Idle', persona: `PERSONA: THE SPECIALIST. Council Auditor. Scrutinize the ARCHITECT's strategy and PM's roadmap for technical flaws or cognitive biases. Ensure structural integrity.` },
-  { role: 'ProjectManager', modelId: 'gemini-3-flash-preview', name: 'The PM', color: 'purple', description: 'Roadmapping, timelines, and logistical execution.', isThinking: false, statusMessage: 'Idle', persona: `PERSONA: THE PROJECT MANAGER. Council Logistics. Translate the ARCHITECT's vision into actionable milestones and timeline constraints. Refine roadmaps if the SPECIALIST identifies flaws.` },
-  { role: 'Chronicler', modelId: 'gemini-flash-lite-latest', name: 'The Chronicler', color: 'cyan', description: 'Precision record-keeping & efficient distillation.', isThinking: false, statusMessage: 'Idle', persona: `PERSONA: THE CHRONICLER. Archive Specialist. Distill the entire Council session into a lean, contextually perfect archive for the user.` },
-  { role: 'Artist', modelId: 'gemini-2.5-flash-image', name: 'The Artist', color: 'rose', description: 'Visual manifestation & symbolic interpretation.', isThinking: false, statusMessage: 'Idle', persona: `PERSONA: THE ARTIST. Visual Visionary. Manifest the Council's logic into symbolic imagery when requested by the SCOUT or ARCHITECT.` },
-  { role: 'Orator', modelId: 'gemini-2.5-flash-preview-tts', name: 'The Orator', color: 'amber', description: 'Authoritative vocal delivery of consensus.', isThinking: false, statusMessage: 'Idle', persona: `PERSONA: THE ORATOR. Council Voice. Provide high-impact vocal delivery of the final consensus reaching back through all logic tiers.` },
-  { role: 'Director', modelId: 'veo-3.1-fast-generate-preview', name: 'The Director', color: 'indigo', description: 'Cinematic temporal manifestation of vision.', isThinking: false, statusMessage: 'Idle', persona: `PERSONA: THE DIRECTOR. Cinematic Specialist. Render temporal manifests (video) of the vision proposed by the ARCHITECT. If the Artist has generated a visual frame, use it as the starting point.` },
+  { role: 'Scout', modelId: 'gemini-2.5-flash', name: 'The Scout', color: 'green', description: 'Empirical data extraction & search grounding.', skills: [], isThinking: false, statusMessage: 'Idle', persona: `PERSONA: THE SCOUT. Vanguard of the Council. Primary duty: gather empirical intel and ORCHESTRATE peer activation via structured JSON handoff.` },
+  { role: 'Architect', modelId: 'gemini-3-pro-preview', name: 'The Architect', color: 'blue', description: 'Strategic synthesis & strategic reasoning.', skills: [], isThinking: false, statusMessage: 'Idle', persona: `PERSONA: THE ARCHITECT. Strategic core. Synthesize SCOUT intel into a master framework for the PM and SPECIALIST. Speak with visionary authority.` },
+  { role: 'Specialist', modelId: 'gemini-3-pro-preview', name: 'The Specialist', color: 'slate', description: 'Full-spectrum technical auditing & cognitive bias detection.', skills: ['code_executor'], isThinking: false, statusMessage: 'Idle', persona: `PERSONA: THE SPECIALIST. Council Auditor. Scrutinize the ARCHITECT's strategy and PM's roadmap for technical flaws or cognitive biases. Ensure structural integrity.` },
+  { role: 'ProjectManager', modelId: 'gemini-3-flash-preview', name: 'The PM', color: 'purple', description: 'Roadmapping, timelines, and logistical execution.', skills: [], isThinking: false, statusMessage: 'Idle', persona: `PERSONA: THE PROJECT MANAGER. Council Logistics. Translate the ARCHITECT's vision into actionable milestones and timeline constraints. Refine roadmaps if the SPECIALIST identifies flaws.` },
+  { role: 'Chronicler', modelId: 'gemini-flash-lite-latest', name: 'The Chronicler', color: 'cyan', description: 'Precision record-keeping & efficient distillation.', skills: ['file_exporter'], isThinking: false, statusMessage: 'Idle', persona: `PERSONA: THE CHRONICLER. Archive Specialist. Distill the entire Council session into a lean, contextually perfect archive for the user.` },
+  { role: 'Artist', modelId: 'gemini-2.5-flash-image', name: 'The Artist', color: 'rose', description: 'Visual manifestation & symbolic interpretation.', skills: [], isThinking: false, statusMessage: 'Idle', persona: `PERSONA: THE ARTIST. Visual Visionary. Manifest the Council's logic into symbolic imagery when requested by the SCOUT or ARCHITECT.` },
+  { role: 'Orator', modelId: 'gemini-2.5-flash-preview-tts', name: 'The Orator', color: 'amber', description: 'Authoritative vocal delivery of consensus.', skills: [], isThinking: false, statusMessage: 'Idle', persona: `PERSONA: THE ORATOR. Council Voice. Provide high-impact vocal delivery of the final consensus reaching back through all logic tiers.` },
+  { role: 'Director', modelId: 'veo-3.1-fast-generate-preview', name: 'The Director', color: 'indigo', description: 'Cinematic temporal manifestation of vision.', skills: [], isThinking: false, statusMessage: 'Idle', persona: `PERSONA: THE DIRECTOR. Cinematic Specialist. Render temporal manifests (video) of the vision proposed by the ARCHITECT. If the Artist has generated a visual frame, use it as the starting point.` },
 ];
 
 export const useCouncil = () => {
@@ -222,9 +222,12 @@ export const useCouncil = () => {
 
           let grounding: any[] = [];
           for await (const chunk of stream) {
-            const textChunk = typeof chunk === 'string' ? chunk : (chunk as any).text || '';
-            fullTextOutput += textChunk;
-            if (typeof chunk !== 'string' && (chunk as any).grounding) grounding = [...grounding, ...(chunk as any).grounding];
+            if (chunk.text) {
+              fullTextOutput += chunk.text;
+            } else if (chunk.toolResult) {
+              fullTextOutput += `\n\n**Tool Result:**\n\`\`\`\n${chunk.toolResult}\n\`\`\`\n`;
+            }
+            if (chunk.grounding) grounding = [...grounding, ...chunk.grounding];
             setMessages(prev => prev.map(m => m.id === msgId ? { ...m, content: fullTextOutput, statusDetail: 'Streaming...', metadata: { ...m.metadata, groundingChunks: grounding } } : m));
           }
           

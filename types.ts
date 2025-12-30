@@ -1,4 +1,6 @@
 
+import { ToolName } from './Toolbelt';
+
 export type ModelRole = 'Architect' | 'Scout' | 'Artist' | 'Orator' | 'Chronicler' | 'Director' | 'Specialist' | 'ProjectManager';
 
 export interface NodeConnection {
@@ -74,6 +76,7 @@ export interface CouncilMember {
   name: string;
   color: string;
   description: string;
+  skills: ToolName[];
   isThinking: boolean;
   statusMessage?: string;
   persona?: string;

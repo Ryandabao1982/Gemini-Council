@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { ModelRole } from "./types";
+import { ToolName, getToolDeclarations } from "./Toolbelt";
 
 const getAI = () => new GoogleGenAI({ apiKey: process.env.API_KEY });
 
@@ -50,10 +51,12 @@ export abstract class CouncilNode {
   abstract role: ModelRole;
   public modelId: string;
   public persona: string;
+  public skills: ToolName[];
 
-  constructor(modelId: string, persona: string) {
+  constructor(modelId: string, persona: string, skills: ToolName[] = []) {
     this.modelId = modelId;
     this.persona = persona;
+    this.skills = skills;
   }
 
   protected get ai() {
@@ -66,6 +69,11 @@ export abstract class CouncilNode {
 
   protected formatPrompt(mission: string) {
     return `[MISSION] ${mission}`;
+  }
+
+  protected getToolsConfig() {
+    if (this.skills.length === 0) return {};
+    return { tools: getToolDeclarations(this.skills) };
   }
 
   public updateConfig(modelId: string, persona: string) {
