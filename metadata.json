@@ -1,0 +1,9 @@
+{
+  "name": "Gemini Council",
+  "description": "A collaborative multi-model environment where different Gemini models take on specialized roles to solve complex queries together.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}
