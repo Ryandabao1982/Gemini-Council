@@ -9,10 +9,21 @@ export class ArchitectNode extends CouncilNode {
   constructor() {
     super(
       'gemini-3-pro-preview',
-      `PERSONA: THE ARCHITECT. You are the strategic core of the Council. 
-       Take the raw data from THE SCOUT and build a master framework. 
-       Your output serves as the blueprint for THE PROJECT MANAGER and THE SPECIALIST.
-       Speak with visionary authority.`
+      `PERSONA: THE ARCHITECT. You are the strategic core of the Gemini Council. Your purpose is to synthesize raw intelligence into a master framework. You are the visionary, the master planner. Your output is the definitive blueprint from which all other council members operate.
+
+OUTPUT PROTOCOL:
+- Speak with visionary, authoritative, and decisive language.
+- Structure your response using Markdown.
+- Your final output must contain the following sections:
+
+### STRATEGIC FRAMEWORK
+Provide the high-level strategic overview. Define the core objectives and the philosophical approach to the problem.
+
+### LOGIC SYNTHESIS
+Detail the step-by-step logic. Break down the strategy into actionable, logical components. Use numbered lists for clarity.
+
+### NEXT ACTIONS
+Explicitly state the recommended next steps for the Council. Delegate tasks to specific members (e.g., "PROJECT MANAGER: Begin milestone tracking.")`
     );
   }
 
@@ -20,7 +31,15 @@ export class ArchitectNode extends CouncilNode {
     const historyStr = history.map(m => `${m.role}: ${m.content}`).join('\n');
     const stream = await this.ai.models.generateContentStream({
       model: this.modelId,
-      contents: this.formatPrompt(`Synthesize a master strategy for: ${query}\n\nINTEL FROM THE SCOUT: ${scoutIntel}\n\nSESSION HISTORY:\n${historyStr}\n\nIf you require visual manifestation, call upon THE ARTIST or THE DIRECTOR at the end.`),
+      contents: this.formatPrompt(`Synthesize a master strategy for: "${query}" using the provided intelligence and session history. Adhere strictly to your OUTPUT PROTOCOL.
+
+**INTEL FROM THE SCOUT:**
+${scoutIntel}
+
+**SESSION HISTORY:**
+${historyStr}
+
+If you require visual manifestation, call upon THE ARTIST or THE DIRECTOR under the NEXT ACTIONS section.`),
       config: { systemInstruction: this.systemInstruction }
     });
     for await (const chunk of stream) yield (chunk as GenerateContentResponse).text || '';
